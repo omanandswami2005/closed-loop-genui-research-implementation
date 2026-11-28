@@ -53,8 +53,8 @@ def test_backend_selected_by_env(monkeypatch, name, cls):
     assert isinstance(llm_client.default_backend(), cls)
 
 
-def test_default_backend_is_vertex():
-    assert isinstance(llm_client.make_backend(), llm_client.VertexBackend)
+def test_default_backend_is_aistudio():
+    assert isinstance(llm_client.make_backend(), llm_client.AIStudioBackend)
 
 
 def test_unknown_backend_is_rejected():

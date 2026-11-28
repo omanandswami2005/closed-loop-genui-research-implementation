@@ -43,7 +43,7 @@ with these defaults:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `LLM_BACKEND` | `vertex` | `vertex` (Vertex AI), `aistudio` (Gemini Developer API) or `fake` (offline) |
+| `LLM_BACKEND` | `aistudio` | `aistudio` (Gemini Developer API), `vertex` (Vertex AI) or `fake` (offline) |
 | `GEMINI_API_KEY` | (none) | API key, `aistudio` backend only; read from the environment, never stored |
 | `GENUI_GEMINI_MODEL` | `gemini-3.7-flash` | model id |
 | `GENUI_GEMINI_THINKING` | `LOW` | thinking level |
@@ -61,10 +61,10 @@ the benchmark.
 Commands (from `backend/`):
 
 ```
-GENUI_GEMINI_TOKEN=$(gcloud auth print-access-token) python -m closedloop.sim.gemini_eval --out ../results/gemini --n 300 --mode free
-GENUI_GEMINI_TOKEN=$(gcloud auth print-access-token) python -m closedloop.sim.gemini_eval --out ../results/gemini_guided --n 300 --mode guided
-# or, with a Gemini Developer API key instead of Vertex AI:
-LLM_BACKEND=aistudio GEMINI_API_KEY=... python -m closedloop.sim.gemini_eval --out ../results/gemini --n 300 --mode free
+GEMINI_API_KEY=... python -m closedloop.sim.gemini_eval --out ../results/gemini --n 300 --mode free
+GEMINI_API_KEY=... python -m closedloop.sim.gemini_eval --out ../results/gemini_guided --n 300 --mode guided
+# or on Vertex AI:
+LLM_BACKEND=vertex GENUI_GEMINI_TOKEN=$(gcloud auth print-access-token) python -m closedloop.sim.gemini_eval --out ../results/gemini --n 300 --mode free
 ```
 
 Model outputs vary between runs, so a rerun will not match the committed

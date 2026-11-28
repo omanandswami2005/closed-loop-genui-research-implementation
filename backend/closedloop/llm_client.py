@@ -6,8 +6,9 @@ validation stay in the gate (``plant.admit``), so invalid output still renders
 the deterministic fallback exactly as before.
 
 Backends (environment ``LLM_BACKEND``):
-    vertex    (default) Gemini on Vertex AI.
-    aistudio  Gemini Developer API (Google AI Studio); reads ``GEMINI_API_KEY``.
+    aistudio  (default) Gemini Developer API (Google AI Studio); reads
+              ``GEMINI_API_KEY``.
+    vertex    Gemini on Vertex AI.
     fake      offline stand-in for tests; never touches the network.
 
 Shared settings (environment):
@@ -54,7 +55,7 @@ class LLMError(Exception):
 
 @dataclass(frozen=True)
 class LLMConfig:
-    backend: str = field(default_factory=lambda: os.environ.get("LLM_BACKEND", "vertex").strip().lower())
+    backend: str = field(default_factory=lambda: os.environ.get("LLM_BACKEND", "aistudio").strip().lower())
     model: str = field(default_factory=lambda: os.environ.get("GENUI_GEMINI_MODEL", "gemini-3.7-flash"))
     timeout_s: float = field(default_factory=lambda: float(os.environ.get("GENUI_GEMINI_TIMEOUT", "30")))
     thinking_level: str = field(default_factory=lambda: os.environ.get("GENUI_GEMINI_THINKING", "LOW"))

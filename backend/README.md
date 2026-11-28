@@ -118,15 +118,15 @@ accepts only expressions linear in x. The System-1 policy is the rule-based
 
 `gemini.py` builds the prompt and sends it through `llm_client.generate_ast`,
 the only place that talks to a model API. `LLM_BACKEND` selects the API:
-`vertex` (default; Vertex AI global endpoint, project from
-`GOOGLE_CLOUD_PROJECT`, on Cloud Run the token comes from the metadata server),
-`aistudio` (Gemini Developer API, key from `GEMINI_API_KEY`) or `fake`
+`aistudio` (default; Gemini Developer API, key from `GEMINI_API_KEY`),
+`vertex` (Vertex AI global endpoint, project from `GOOGLE_CLOUD_PROJECT`, on
+Cloud Run the token comes from the metadata server) or `fake`
 (offline, for tests). The model is `GENUI_GEMINI_MODEL` (default
 `gemini-3.7-flash`) on either API. The output goes through the same `admit`
 gate as the surrogate's. See `.env.example` for the variable names.
 
 ```
-LLM_BACKEND=aistudio GEMINI_API_KEY=... python -m closedloop.sim.gemini_eval --out ../results/gemini --n 300
+GEMINI_API_KEY=... python -m closedloop.sim.gemini_eval --out ../results/gemini --n 300
 ```
 
 ```
