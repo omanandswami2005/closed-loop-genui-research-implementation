@@ -42,10 +42,17 @@ npm run dev            # open http://localhost:5173
 ```
 
 Pick the **surrogate** plant to run fully offline. The **gemini** plant calls
-Vertex AI; locally, pass a token from your own Google account:
+the Gemini Developer API by default, with a key from Google AI Studio (see
+`backend/.env.example`):
 
 ```
-GENUI_GEMINI_TOKEN=$(gcloud auth print-access-token) uvicorn closedloop.service:app --port 8000
+GEMINI_API_KEY=... uvicorn closedloop.service:app --port 8000
+```
+
+Or use Vertex AI with a token from your own Google account:
+
+```
+LLM_BACKEND=vertex GENUI_GEMINI_TOKEN=$(gcloud auth print-access-token) uvicorn closedloop.service:app --port 8000
 ```
 
 If Gemini is unavailable for any reason (no token, billing, quota or the daily

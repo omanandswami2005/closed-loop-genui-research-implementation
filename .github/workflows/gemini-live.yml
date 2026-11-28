@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
+      LLM_BACKEND: vertex
       GOOGLE_CLOUD_PROJECT: omni-505707
       GOOGLE_CLOUD_LOCATION: global
     steps:

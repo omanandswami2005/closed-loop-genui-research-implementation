@@ -37,18 +37,21 @@ ablations and lapse handling are in `arms.py`; the metrics are in `metrics.py`.
 
 ## Real Gemini measurement (Table III)
 
-The model is called from `backend/closedloop/gemini.py`. Settings come from
-environment variables with these defaults:
+The prompt is built in `backend/closedloop/gemini.py` and sent through
+`backend/closedloop/llm_client.py`. Settings come from environment variables
+with these defaults:
 
 | Variable | Default | Meaning |
 |---|---|---|
+| `LLM_BACKEND` | `aistudio` | `aistudio` (Gemini Developer API), `vertex` (Vertex AI) or `fake` (offline) |
+| `GEMINI_API_KEY` | (none) | API key, `aistudio` backend only; read from the environment, never stored |
 | `GENUI_GEMINI_MODEL` | `gemini-3.7-flash` | model id |
 | `GENUI_GEMINI_THINKING` | `LOW` | thinking level |
 | `GENUI_GEMINI_TIMEOUT` | `30` | seconds per call |
 | `GOOGLE_CLOUD_PROJECT` | (set to your project) | Vertex AI project |
 | `GOOGLE_CLOUD_LOCATION` | `global` | Vertex location |
 
-The temperature is fixed at 0.4 in the same file.
+The temperature is fixed at 0.4 in `llm_client.py`.
 
 The prompt is built in `_prompt` and `_layout` in `gemini.py`. The free mode
 asks the model to choose the layout as well; the guided mode fixes the layout
@@ -58,8 +61,10 @@ the benchmark.
 Commands (from `backend/`):
 
 ```
-GENUI_GEMINI_TOKEN=$(gcloud auth print-access-token) python -m closedloop.sim.gemini_eval --out ../results/gemini --n 300 --mode free
-GENUI_GEMINI_TOKEN=$(gcloud auth print-access-token) python -m closedloop.sim.gemini_eval --out ../results/gemini_guided --n 300 --mode guided
+GEMINI_API_KEY=... python -m closedloop.sim.gemini_eval --out ../results/gemini --n 300 --mode free
+GEMINI_API_KEY=... python -m closedloop.sim.gemini_eval --out ../results/gemini_guided --n 300 --mode guided
+# or on Vertex AI:
+LLM_BACKEND=vertex GENUI_GEMINI_TOKEN=$(gcloud auth print-access-token) python -m closedloop.sim.gemini_eval --out ../results/gemini --n 300 --mode free
 ```
 
 Model outputs vary between runs, so a rerun will not match the committed
