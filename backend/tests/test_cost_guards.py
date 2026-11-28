@@ -81,6 +81,7 @@ def test_per_ip_limit_degrades_to_surrogate_session(client, monkeypatch):
     assert "used up" in second.json()["notice"]
 
 
+@pytest.mark.parametrize("backend", ["vertex", "aistudio"])
 @pytest.mark.parametrize(
     "status,body",
     [
@@ -88,18 +89,22 @@ def test_per_ip_limit_degrades_to_surrogate_session(client, monkeypatch):
         (403, {"error": {"code": 403, "status": "PERMISSION_DENIED", "message": "Billing account disabled"}}),
     ],
 )
-def test_real_gemini_client_billing_failure_falls_back(client, monkeypatch, status, body):
+def test_real_gemini_client_billing_failure_falls_back(client, monkeypatch, status, body, backend):
     httpx = pytest.importorskip("httpx")
+    from closedloop import llm_client
     from closedloop.gemini import GeminiPlant
 
     calls = []
 
-    def vertex(request):
+    def api(request):
         calls.append(request.url)
         return httpx.Response(status, json=body)
 
     monkeypatch.setenv("GENUI_GEMINI_TOKEN", "test")
-    gemini = GeminiPlant(client=httpx.Client(transport=httpx.MockTransport(vertex)))
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    cfg = llm_client.LLMConfig(backend=backend)
+    llm = llm_client.make_backend(cfg, client=httpx.Client(transport=httpx.MockTransport(api)))
+    gemini = GeminiPlant(backend=llm)
     monkeypatch.setattr(service, "_gemini", service._GuardedPlant(gemini, cap=0))
     view = client.post("/api/sessions", json={"plant": "gemini", "seed": 4}).json()
     assert "surrogate" in view["notice"] and str(status) in view["notice"]

@@ -106,11 +106,12 @@ def main(argv: list[str] | None = None) -> None:
                 "budget_compliance": sum(r["within_budget"] for r in sub) / len(sub),
             }
     summary = {
-        "model": cfg.model,
-        "location": cfg.location,
-        "thinking_level": cfg.thinking_level,
+        "backend": cfg.llm.backend,
+        "model": cfg.llm.model,
+        "location": cfg.llm.location if cfg.llm.backend == "vertex" else None,
+        "thinking_level": cfg.llm.thinking_level,
         "mode": cfg.mode,
-        "temperature": cfg.temperature,
+        "temperature": cfg.llm.temperature,
         "seed": args.seed,
         "calls": n,
         "epsilon": EPSILON,
